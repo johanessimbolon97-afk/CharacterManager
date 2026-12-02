@@ -17,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.border.Border;
 
 public class CharacterFormPanel extends JPanel {
 
@@ -24,189 +25,202 @@ public class CharacterFormPanel extends JPanel {
     private final Runnable onCharacterAdded;
 
     private final JTextField nameField;
-    private final JComboBox<CharacterType> typeComboBox;
+    private final JComboBox<CharacterType> roleCombo;
     private final JSpinner levelSpinner;
-    private final JButton submitButton;
     private final JLabel feedbackLabel;
+    private final Border originalNameBorder;
+    private final Border originalLevelBorder;
 
     public CharacterFormPanel(CharacterManager manager, Runnable onCharacterAdded) {
         this.manager = manager;
         this.onCharacterAdded = onCharacterAdded;
 
-        this.nameField = new JTextField(16);
-        this.typeComboBox = new JComboBox<>(CharacterType.values());
-        this.levelSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 99, 1));
-        this.submitButton = new JButton("+ Tambah Karakter");
-        this.feedbackLabel = new JLabel(" ");
-
-        initLayout();
-        initListeners();
-    }
-
-    private void initLayout() {
-        setLayout(new BorderLayout(8, 6));
+        setLayout(new BorderLayout(8, 8));
         setBackground(AppTheme.BG_MAIN);
         setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(AppTheme.TEXT_MAIN, 1),
+                BorderFactory.createLineBorder(AppTheme.GOLD, 1),
                 AppTheme.CARD_BORDER
         ));
 
-        JPanel formGrid = new JPanel(new GridBagLayout());
-        formGrid.setBackground(AppTheme.BG_MAIN);
+        JLabel formTitle = new JLabel("TAMBAH KARAKTER BARU");
+        formTitle.setFont(AppTheme.FONT_BODY);
+        formTitle.setForeground(AppTheme.GOLD);
+        add(formTitle, BorderLayout.NORTH);
 
+        JPanel fieldsPanel = new JPanel(new GridBagLayout());
+        fieldsPanel.setBackground(AppTheme.BG_MAIN);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(4, 6, 4, 6);
-        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
+        // 1. Nama (JTextField)
+        JLabel nameLabel = createFieldLabel("Nama:");
+        nameField = new JTextField(16);
         nameField.setFont(AppTheme.FONT_MONO);
         nameField.setBackground(AppTheme.BG_MAIN);
         nameField.setForeground(AppTheme.TEXT_LIGHT);
         nameField.setCaretColor(AppTheme.GOLD);
         nameField.setBorder(AppTheme.INPUT_BORDER_DEFAULT);
+        originalNameBorder = nameField.getBorder();
 
-        typeComboBox.setFont(AppTheme.FONT_MONO);
-        typeComboBox.setBackground(AppTheme.BG_MAIN);
-        typeComboBox.setForeground(AppTheme.TEXT_LIGHT);
+        // 2. Role (JComboBox<CharacterType>)
+        JLabel roleLabel = createFieldLabel("Role:");
+        roleCombo = new JComboBox<>(CharacterType.values());
+        roleCombo.setFont(AppTheme.FONT_MONO);
 
+        // 3. Level (JSpinner 1-99)
+        JLabel levelLabel = createFieldLabel("Level (1–99):");
+        levelSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 99, 1));
         levelSpinner.setFont(AppTheme.FONT_MONO);
-        ((JSpinner.DefaultEditor) levelSpinner.getEditor()).getTextField().setForeground(AppTheme.TEXT_LIGHT);
-        ((JSpinner.DefaultEditor) levelSpinner.getEditor()).getTextField().setBackground(AppTheme.BG_MAIN);
+        originalLevelBorder = levelSpinner.getBorder();
 
-        submitButton.setFont(AppTheme.FONT_BODY);
-        submitButton.setBackground(AppTheme.GOLD);
-        submitButton.setForeground(AppTheme.BG_MAIN);
-        submitButton.setFocusPainted(false);
+        JButton addButton = new JButton("+ Tambah Karakter");
+        addButton.setFont(AppTheme.FONT_MONO);
+        addButton.setBackground(AppTheme.GOLD);
+        addButton.setForeground(AppTheme.BG_MAIN);
+        addButton.setFocusPainted(false);
 
-        JLabel nameLbl = createFieldLabel("Nama:");
-        JLabel typeLbl = createFieldLabel("Role:");
-        JLabel levelLbl = createFieldLabel("Level:");
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        fieldsPanel.add(nameLabel, gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0;
+        fieldsPanel.add(nameField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
-        formGrid.add(nameLbl, gbc);
+        gbc.gridx = 2; gbc.weightx = 0;
+        fieldsPanel.add(roleLabel, gbc);
+        gbc.gridx = 3; gbc.weightx = 0.5;
+        fieldsPanel.add(roleCombo, gbc);
 
-        gbc.gridx = 1; gbc.gridy = 0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.weightx = 1.0;
-        formGrid.add(nameField, gbc);
+        gbc.gridx = 4; gbc.weightx = 0;
+        fieldsPanel.add(levelLabel, gbc);
+        gbc.gridx = 5; gbc.weightx = 0.3;
+        fieldsPanel.add(levelSpinner, gbc);
 
-        gbc.gridx = 2; gbc.gridy = 0; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
-        formGrid.add(typeLbl, gbc);
+        gbc.gridx = 6; gbc.weightx = 0;
+        fieldsPanel.add(addButton, gbc);
 
-        gbc.gridx = 3; gbc.gridy = 0; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
-        formGrid.add(typeComboBox, gbc);
+        add(fieldsPanel, BorderLayout.CENTER);
 
-        gbc.gridx = 4; gbc.gridy = 0; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
-        formGrid.add(levelLbl, gbc);
-
-        gbc.gridx = 5; gbc.gridy = 0; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
-        formGrid.add(levelSpinner, gbc);
-
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        buttonPanel.setBackground(AppTheme.BG_MAIN);
-        buttonPanel.add(submitButton);
-
-        gbc.gridx = 6; gbc.gridy = 0; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
-        formGrid.add(buttonPanel, gbc);
-
+        // Panel Umpan Balik Inline
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        bottomPanel.setBackground(AppTheme.BG_MAIN);
+        feedbackLabel = new JLabel("Isi data karakter lalu klik Tambah Karakter.");
         feedbackLabel.setFont(AppTheme.FONT_MONO);
         feedbackLabel.setForeground(AppTheme.TEXT_MAIN);
+        bottomPanel.add(feedbackLabel);
 
-        add(formGrid, BorderLayout.CENTER);
-        add(feedbackLabel, BorderLayout.SOUTH);
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        // Kompromi sementara Sprint #6: ActionListener minimal langsung memanggil handler
+        addButton.addActionListener(e -> handleAddCharacter());
     }
 
     private JLabel createFieldLabel(String text) {
-        JLabel label = new JLabel(text);
-        label.setFont(AppTheme.FONT_BODY);
-        label.setForeground(AppTheme.TEXT_LIGHT);
-        return label;
+        JLabel lbl = new JLabel(text);
+        lbl.setFont(AppTheme.FONT_MONO);
+        lbl.setForeground(AppTheme.TEXT_LIGHT);
+        return lbl;
     }
 
-    private void initListeners() {
-        submitButton.addActionListener(e -> handleSubmit());
-        nameField.addActionListener(e -> handleSubmit());
+    /**
+     * Validasi nama berurutan:
+     * 1. Kelengkapan -> 2. Panjang -> 3. Format -> 4. Keunikan.
+     * Hanya mengembalikan pesan error (null jika valid) tanpa menyentuh komponen UI.
+     */
+    public String validateName(String rawName) {
+        String trimmed = (rawName == null) ? "" : rawName.trim();
+
+        // 1. Kelengkapan
+        if (trimmed.isEmpty()) {
+            return "Nama tidak boleh kosong. Masukkan 2–20 karakter.";
+        }
+        // 2. Panjang
+        if (trimmed.length() < 2 || trimmed.length() > 20) {
+            return "Panjang nama harus 2–20 karakter (saat ini " + trimmed.length() + " karakter).";
+        }
+        // 3. Format (Aturan pilihan di View: hanya huruf, angka, dan spasi tunggal)
+        if (!trimmed.matches("^[A-Za-z0-9]+( [A-Za-z0-9]+)*$")) {
+            return "Format nama tidak valid: gunakan huruf/angka tanpa simbol atau spasi ganda.";
+        }
+        // 4. Keunikan
+        if (manager.isNameTaken(trimmed)) {
+            return "Nama '" + trimmed + "' sudah terdaftar. Gunakan nama lain.";
+        }
+        return null;
     }
 
-    private void handleSubmit() {
-        resetFieldStyles();
+    private void resetBorders() {
+        nameField.setBorder(originalNameBorder);
+        levelSpinner.setBorder(originalLevelBorder);
+    }
 
+    private void handleAddCharacter() {
+        resetBorders();
+
+        // 1. Validasi nama di View
         String rawName = nameField.getText();
         String nameError = validateName(rawName);
         if (nameError != null) {
-            showError(nameError, true);
+            showError(nameError, nameField);
             return;
         }
 
-        String cleanName = rawName.trim().replaceAll("\\s+", " ");
-        CharacterType selectedType = (CharacterType) typeComboBox.getSelectedItem();
-
-        int level;
+        // 2. Baca spinner setelah commitEdit()
         try {
             levelSpinner.commitEdit();
-            level = (Integer) levelSpinner.getValue();
         } catch (ParseException ex) {
-            showError("Level harus berupa angka valid (1-99).", false);
+            showError("Level harus berupa angka bulat antara 1 sampai 99.", levelSpinner);
             return;
         }
 
-        if (level < 1 || level > 99) {
-            showError("Level harus berada di rentang 1 sampai 99.", false);
-            return;
-        }
+        String cleanName = rawName.trim();
+        CharacterType selectedRole = (CharacterType) roleCombo.getSelectedItem();
+        int level = (Integer) levelSpinner.getValue();
 
+        // Hitung stat dasar proporsional level
+        int hp = 100 + (level * 10);
+        int atk = 15 + (level * 5);
+        int mana = 50;
+
+        // 3. Validasi lapisan Model (menangkap IllegalArgumentException, termasuk MAGE > 60)
         try {
-            int id = manager.getNextId();
-            int hp = 90 + (level * 12);
-            int atk = 15 + (level * 4);
-            int mana = 50;
+            Character newChar = new Character(
+                    manager.getNextId(),
+                    cleanName,
+                    selectedRole,
+                    level,
+                    hp,
+                    atk,
+                    mana
+            );
+            // Kompromi sementara Sprint #6: pemanggilan manager langsung dari View
+            manager.addCharacter(newChar);
 
-            Character newCharacter = new Character(id, cleanName, selectedType, level, hp, atk, mana);
-            manager.addCharacter(newCharacter);
-
+            // Reset form & beri umpan balik sukses
             nameField.setText("");
             levelSpinner.setValue(1);
-            typeComboBox.setSelectedIndex(0);
-
+            resetBorders();
             feedbackLabel.setForeground(AppTheme.SUCCESS_GREEN);
-            feedbackLabel.setText("Karakter \"" + cleanName + "\" berhasil ditambahkan.");
+            feedbackLabel.setText("Sukses: Karakter '" + cleanName + "' berhasil ditambahkan.");
+            nameField.requestFocusInWindow();
 
             if (onCharacterAdded != null) {
                 onCharacterAdded.run();
             }
-        } catch (IllegalArgumentException | IllegalStateException ex) {
-            showError(ex.getMessage(), false);
+        } catch (IllegalArgumentException ex) {
+            // Menampilkan pesan langsung dari Model tanpa menulis ulang aturan
+            if (ex.getMessage() != null && ex.getMessage().toLowerCase().contains("level")
+                    || (ex.getMessage() != null && ex.getMessage().toUpperCase().contains("MAGE"))) {
+                showError(ex.getMessage(), levelSpinner);
+            } else {
+                showError(ex.getMessage(), nameField);
+            }
         }
     }
 
-    private String validateName(String rawName) {
-        if (rawName == null || rawName.trim().isEmpty()) {
-            return "Nama karakter tidak boleh kosong.";
-        }
-
-        String trimmed = rawName.trim();
-        if (trimmed.length() < 2 || trimmed.length() > 20) {
-            return "Panjang nama harus antara 2 sampai 20 karakter.";
-        }
-
-        if (trimmed.contains("  ") || !trimmed.matches("[A-Za-z0-9 ]+")) {
-            return "Nama hanya boleh berisi huruf, angka, dan spasi tunggal.";
-        }
-
-        if (manager.isNameTaken(trimmed)) {
-            return "Nama karakter \"" + trimmed + "\" sudah terdaftar.";
-        }
-
-        return null;
-    }
-
-    private void resetFieldStyles() {
-        nameField.setBorder(AppTheme.INPUT_BORDER_DEFAULT);
-    }
-
-    private void showError(String message, boolean focusName) {
+    private void showError(String message, javax.swing.JComponent targetField) {
         feedbackLabel.setForeground(AppTheme.ERROR_RED);
-        feedbackLabel.setText(message);
-        if (focusName) {
-            nameField.setBorder(AppTheme.INPUT_BORDER_ERROR);
-            nameField.requestFocusInWindow();
-        }
+        feedbackLabel.setText("Error: " + message);
+        targetField.setBorder(AppTheme.INPUT_BORDER_ERROR);
+        targetField.requestFocusInWindow();
     }
 }
