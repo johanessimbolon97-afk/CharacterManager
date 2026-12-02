@@ -1,11 +1,11 @@
 package com.unpri.charactermanager.model;
 
 public class Character {
-    private String name;
-    private CharacterType type;
-    private int level;
-    private int hitPoints;
-    private int attackPower;
+    private final String name;
+    private final CharacterType type;
+    private final int level;
+    private final int hitPoints;
+    private final int attackPower;
 
     public Character(String name, CharacterType type, int level) {
         this.name = name;

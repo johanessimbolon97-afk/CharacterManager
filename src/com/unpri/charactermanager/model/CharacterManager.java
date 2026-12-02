@@ -3,17 +3,13 @@ package com.unpri.charactermanager.model;
 import java.util.ArrayList;
 
 public class CharacterManager {
-    private ArrayList<Character> characters;
+    private final ArrayList<Character> characters = new ArrayList<>();
 
-    public CharacterManager() {
-        characters = new ArrayList<>();
-    }
-
-    public void addCharacter(Character c) {
-        characters.add(c);
+    public void addCharacter(Character character) {
+        characters.add(character);
     }
 
     public ArrayList<Character> getAllCharacters() {
-        return characters;
+        return new ArrayList<>(characters);
     }
 }

@@ -1,5 +1,6 @@
 package com.unpri.charactermanager.view;
 
+import com.unpri.charactermanager.model.Character;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.GridLayout;
@@ -9,12 +10,11 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import com.unpri.charactermanager.model.Character;
 
 public class MainWindow extends JFrame {
 
     private JPanel mainPanel;
-    private ArrayList<Character> characterList;
+    private final ArrayList<Character> characterList;
 
     public MainWindow(ArrayList<Character> characterList) {
         super("Character Manager v0.4");
