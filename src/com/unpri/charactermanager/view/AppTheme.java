@@ -32,29 +32,29 @@ public final class AppTheme {
     private AppTheme() { }
 
     public static Color colorFor(CharacterType type) {
-        switch (type) {
-            case WARRIOR: return Color.decode("#d63031");
-            case MAGE:    return Color.decode("#0984e3");
-            case ARCHER:  return Color.decode("#00b894");
-            default:      return Color.GRAY;
-        }
+        return switch (type) {
+            case WARRIOR -> Color.decode("#d63031");
+            case MAGE -> Color.decode("#0984e3");
+            case ARCHER -> Color.decode("#00b894");
+            default -> Color.GRAY;
+        };
     }
 
     public static Border borderFor(CharacterType type) {
-        switch (type) {
-            case WARRIOR: return BORDER_WARRIOR;
-            case MAGE:    return BORDER_MAGE;
-            case ARCHER:  return BORDER_ARCHER;
-            default:      return CARD_BORDER;
-        }
+        return switch (type) {
+            case WARRIOR -> BORDER_WARRIOR;
+            case MAGE -> BORDER_MAGE;
+            case ARCHER -> BORDER_ARCHER;
+            default -> CARD_BORDER;
+        };
     }
 
     public static String describe(CharacterType type) {
-        switch (type) {
-            case WARRIOR: return "Warrior: Jarak dekat, HP tinggi, pertahanan kuat.";
-            case MAGE:    return "Mage: Serangan sihir area, HP rendah, burst damage.";
-            case ARCHER:  return "Archer: Jarak jauh, kecepatan tinggi, serangan seimbang.";
-            default:      return "Role belum terdaftar";
-        }
+        return switch (type) {
+            case WARRIOR -> "Warrior: Jarak dekat, HP tinggi, pertahanan kuat.";
+            case MAGE -> "Mage: Serangan sihir area, HP rendah, burst damage.";
+            case ARCHER -> "Archer: Jarak jauh, kecepatan tinggi, serangan seimbang.";
+            default -> "Role belum terdaftar";
+        };
     }
 }
