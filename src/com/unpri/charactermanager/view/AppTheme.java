@@ -28,6 +28,8 @@ public final class AppTheme {
             BorderFactory.createLineBorder(Color.decode("#74b9ff"), 2), CARD_BORDER);
     public static final Border BORDER_ARCHER = BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(Color.decode("#55efc4"), 2), CARD_BORDER);
+    public static final Border BORDER_HEALER = BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(Color.decode("#a29bfe"), 2), CARD_BORDER);
 
     private AppTheme() { }
 
@@ -36,6 +38,7 @@ public final class AppTheme {
             case WARRIOR -> Color.decode("#d63031");
             case MAGE -> Color.decode("#0984e3");
             case ARCHER -> Color.decode("#00b894");
+            case HEALER -> Color.decode("#6c5ce7");
             default -> Color.GRAY;
         };
     }
@@ -45,6 +48,7 @@ public final class AppTheme {
             case WARRIOR -> BORDER_WARRIOR;
             case MAGE -> BORDER_MAGE;
             case ARCHER -> BORDER_ARCHER;
+            case HEALER -> BORDER_HEALER;
             default -> CARD_BORDER;
         };
     }
@@ -54,6 +58,7 @@ public final class AppTheme {
             case WARRIOR -> "Warrior: Jarak dekat, HP tinggi, pertahanan kuat.";
             case MAGE -> "Mage: Serangan sihir area, HP rendah, burst damage.";
             case ARCHER -> "Archer: Jarak jauh, kecepatan tinggi, serangan seimbang.";
+            case HEALER -> "Healer: Mendukung tim dengan pemulihan.";
             default -> "Role belum terdaftar";
         };
     }
