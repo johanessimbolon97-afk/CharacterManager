@@ -10,56 +10,61 @@ public final class AppTheme {
 
     public static final int HIGH_LEVEL_THRESHOLD = 5;
 
-    public static final Color BG_MAIN    = Color.decode("#13131f");
-    public static final Color TEXT_MAIN  = Color.decode("#dfe6e9");
-    public static final Color TEXT_LIGHT = Color.WHITE;
-    public static final Color GOLD       = Color.decode("#fdcb6e");
+    public static final Color BG_MAIN = new Color(24, 27, 34);
+    public static final Color TEXT_MAIN = new Color(185, 194, 210);
+    public static final Color TEXT_LIGHT = new Color(242, 245, 250);
+    public static final Color GOLD = new Color(235, 185, 65);
 
-    public static final Font FONT_TITLE = new Font("SansSerif", Font.BOLD, 22);
-    public static final Font FONT_BODY  = new Font("SansSerif", Font.PLAIN, 14);
-    public static final Font FONT_MONO  = new Font("Monospaced", Font.PLAIN, 13);
+    public static final Color ERROR_RED = new Color(220, 68, 68);
+    public static final Color SUCCESS_GREEN = new Color(46, 160, 67);
 
-    public static final Border CARD_BORDER = 
-            BorderFactory.createEmptyBorder(8, 12, 8, 12);
+    public static final Font FONT_TITLE = new Font("SansSerif", Font.BOLD, 18);
+    public static final Font FONT_BODY = new Font("SansSerif", Font.BOLD, 13);
+    public static final Font FONT_MONO = new Font("Monospaced", Font.PLAIN, 12);
 
-    public static final Border BORDER_WARRIOR = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.decode("#ff7675"), 2), CARD_BORDER);
-    public static final Border BORDER_MAGE = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.decode("#74b9ff"), 2), CARD_BORDER);
-    public static final Border BORDER_ARCHER = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.decode("#55efc4"), 2), CARD_BORDER);
-    public static final Border BORDER_HEALER = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.decode("#a29bfe"), 2), CARD_BORDER);
+    public static final Border CARD_BORDER = BorderFactory.createEmptyBorder(8, 10, 8, 10);
 
-    private AppTheme() { }
+    public static final Border INPUT_BORDER_DEFAULT = BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(TEXT_MAIN, 1),
+            BorderFactory.createEmptyBorder(4, 6, 4, 6)
+    );
+
+    public static final Border INPUT_BORDER_ERROR = BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(ERROR_RED, 2),
+            BorderFactory.createEmptyBorder(4, 6, 4, 6)
+    );
+
+    private AppTheme() {
+    }
 
     public static Color colorFor(CharacterType type) {
+        if (type == null) {
+            return TEXT_LIGHT;
+        }
         return switch (type) {
-            case WARRIOR -> Color.decode("#d63031");
-            case MAGE -> Color.decode("#0984e3");
-            case ARCHER -> Color.decode("#00b894");
-            case HEALER -> Color.decode("#6c5ce7");
-            default -> Color.GRAY;
+            case WARRIOR -> new Color(225, 85, 85);
+            case MAGE -> new Color(115, 155, 255);
+            case ARCHER -> new Color(80, 195, 125);
+            case HEALER -> new Color(235, 185, 65);
         };
     }
 
     public static Border borderFor(CharacterType type) {
-        return switch (type) {
-            case WARRIOR -> BORDER_WARRIOR;
-            case MAGE -> BORDER_MAGE;
-            case ARCHER -> BORDER_ARCHER;
-            case HEALER -> BORDER_HEALER;
-            default -> CARD_BORDER;
-        };
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(colorFor(type), 2),
+                CARD_BORDER
+        );
     }
 
     public static String describe(CharacterType type) {
+        if (type == null) {
+            return "Peran tidak diketahui";
+        }
         return switch (type) {
-            case WARRIOR -> "Warrior: Jarak dekat, HP tinggi, pertahanan kuat.";
-            case MAGE -> "Mage: Serangan sihir area, HP rendah, burst damage.";
-            case ARCHER -> "Archer: Jarak jauh, kecepatan tinggi, serangan seimbang.";
-            case HEALER -> "Healer: Mendukung tim dengan pemulihan.";
-            default -> "Role belum terdaftar";
+            case WARRIOR -> "Petarung jarak dekat dengan pertahanan tinggi.";
+            case MAGE -> "Pengguna sihir kuat (batas level maks 60).";
+            case ARCHER -> "Penyerang jarak jauh dengan akurasi tinggi.";
+            case HEALER -> "Pendukung pemulihan HP dan tim.";
         };
     }
 }
