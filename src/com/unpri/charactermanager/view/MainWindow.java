@@ -22,14 +22,20 @@ public class MainWindow extends JFrame {
 
     private final CharacterManager manager;
 
+    private JPanel northContainer;
+    private JPanel statsPanel;
+    private JPanel cardsGridPanel;
+    private JScrollPane scrollPane;
+    private JLabel statusLeftLabel;
+
     public MainWindow(CharacterManager manager) {
-        super("Character Manager v0.5");
+        super("Character Manager v0.6");
         this.manager = manager;
 
         initComponents();
 
         pack();
-        setMinimumSize(new Dimension(520, 380));
+        setMinimumSize(new Dimension(640, 480));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
     }
@@ -39,39 +45,46 @@ public class MainWindow extends JFrame {
         rootPanel.setBackground(AppTheme.BG_MAIN);
         rootPanel.setBorder(AppTheme.CARD_BORDER);
 
-        // NORTH: Header + Panel Statistik Tambahan (GridLayout 2x2)
-        JPanel northContainer = new JPanel(new BorderLayout(8, 8));
+        // NORTH: Header + Statistik + Form Input (CharacterFormPanel)
+        northContainer = new JPanel();
+        northContainer.setLayout(new BoxLayout(northContainer, BoxLayout.Y_AXIS));
         northContainer.setBackground(AppTheme.BG_MAIN);
 
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(AppTheme.BG_MAIN);
         headerPanel.setBorder(AppTheme.CARD_BORDER);
+        headerPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel titleLabel = new JLabel("CHARACTER MANAGER — ROSTER", SwingConstants.LEFT);
         titleLabel.setFont(AppTheme.FONT_TITLE);
         titleLabel.setForeground(AppTheme.GOLD);
         headerPanel.add(titleLabel, BorderLayout.CENTER);
 
-        northContainer.add(headerPanel, BorderLayout.NORTH);
-        northContainer.add(buildStatsPanel(), BorderLayout.CENTER);
+        statsPanel = buildStatsPanel();
+        statsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        CharacterFormPanel formPanel = new CharacterFormPanel(manager, this::refreshList);
+        formPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        northContainer.add(headerPanel);
+        northContainer.add(Box.createVerticalStrut(6));
+        northContainer.add(statsPanel);
+        northContainer.add(Box.createVerticalStrut(8));
+        northContainer.add(formPanel);
+
         rootPanel.add(northContainer, BorderLayout.NORTH);
 
         // CENTER: Grid Kartu di NORTH Panel Pembungkus -> JScrollPane
-        JPanel cardsGridPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+        cardsGridPanel = new JPanel(new GridLayout(0, 2, 10, 10));
         cardsGridPanel.setBackground(AppTheme.BG_MAIN);
-
-        List<Character> allCharacters = manager.getAllCharacters();
-        for (Character character : allCharacters) {
-            cardsGridPanel.add(createCharacterCard(character));
-        }
 
         JPanel listWrapperPanel = new JPanel(new BorderLayout());
         listWrapperPanel.setBackground(AppTheme.BG_MAIN);
         listWrapperPanel.setBorder(AppTheme.CARD_BORDER);
         listWrapperPanel.add(cardsGridPanel, BorderLayout.NORTH);
 
-        JScrollPane scrollPane = new JScrollPane(listWrapperPanel);
-        scrollPane.setPreferredSize(new Dimension(560, 400));
+        scrollPane = new JScrollPane(listWrapperPanel);
+        scrollPane.setPreferredSize(new Dimension(560, 360));
         scrollPane.getViewport().setBackground(AppTheme.BG_MAIN);
         scrollPane.setBorder(BorderFactory.createLineBorder(AppTheme.TEXT_MAIN, 1));
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
@@ -121,7 +134,7 @@ public class MainWindow extends JFrame {
         legendPanel.add(Box.createVerticalGlue());
         rootPanel.add(legendPanel, BorderLayout.EAST);
 
-        // SOUTH: Bar Status (Teks di kiri, "v0.5" di kanan)
+        // SOUTH: Bar Status (Teks di kiri, "v0.6" di kanan)
         JPanel statusBarPanel = new JPanel(new BorderLayout());
         statusBarPanel.setBackground(AppTheme.BG_MAIN);
         statusBarPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -129,11 +142,11 @@ public class MainWindow extends JFrame {
                 AppTheme.CARD_BORDER
         ));
 
-        JLabel statusLeftLabel = new JLabel("Total Karakter: " + allCharacters.size() + " | Layout Responsif Aktif");
+        statusLeftLabel = new JLabel();
         statusLeftLabel.setFont(AppTheme.FONT_MONO);
         statusLeftLabel.setForeground(AppTheme.TEXT_MAIN);
 
-        JLabel statusRightLabel = new JLabel("v0.5");
+        JLabel statusRightLabel = new JLabel("v0.6");
         statusRightLabel.setFont(AppTheme.FONT_MONO);
         statusRightLabel.setForeground(AppTheme.GOLD);
 
@@ -143,6 +156,40 @@ public class MainWindow extends JFrame {
         rootPanel.add(statusBarPanel, BorderLayout.SOUTH);
 
         setContentPane(rootPanel);
+        refreshList();
+    }
+
+    public void refreshList() {
+        List<Character> allCharacters = manager.getAllCharacters();
+
+        cardsGridPanel.removeAll();
+        for (Character character : allCharacters) {
+            cardsGridPanel.add(createCharacterCard(character));
+        }
+
+        JPanel updatedStats = buildStatsPanel();
+        updatedStats.setAlignmentX(Component.LEFT_ALIGNMENT);
+        int statsIndex = -1;
+        for (int i = 0; i < northContainer.getComponentCount(); i++) {
+            if (northContainer.getComponent(i) == statsPanel) {
+                statsIndex = i;
+                break;
+            }
+        }
+        if (statsIndex != -1) {
+            northContainer.remove(statsIndex);
+            northContainer.add(updatedStats, statsIndex);
+            statsPanel = updatedStats;
+        }
+
+        statusLeftLabel.setText("Total Karakter: " + allCharacters.size() + " | Form Input Aktif");
+
+        cardsGridPanel.revalidate();
+        cardsGridPanel.repaint();
+        northContainer.revalidate();
+        northContainer.repaint();
+        scrollPane.revalidate();
+        scrollPane.repaint();
     }
 
     private JPanel buildStatsPanel() {
