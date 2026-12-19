@@ -15,8 +15,21 @@ public class Character {
 
     public Character(int id, String name, CharacterType type, int level,
                      int hitPoints, int attackPower, int mana) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama karakter tidak boleh kosong.");
+        }
+        if (type == null) {
+            throw new IllegalArgumentException("Role/tipe karakter tidak boleh null.");
+        }
+        if (level < 1 || level > 99) {
+            throw new IllegalArgumentException("Level karakter harus berada di rentang 1–99.");
+        }
+        if (type == CharacterType.MAGE && level > 60) {
+            throw new IllegalArgumentException("Role MAGE tidak boleh memiliki level di atas 60.");
+        }
+
         this.id = id;
-        this.name = name;
+        this.name = name.trim();
         this.type = type;
         this.level = level;
         this.hitPoints = hitPoints;
