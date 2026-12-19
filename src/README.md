@@ -7,14 +7,18 @@ Form input karakter, validasi input berlapis (`View` dan `Model`), serta pembaru
 ## TP14 — Form Input, Validasi & Analisis MVC (Sprint #6)
 
 ### Dokumentasi Screenshot Validasi
+
 1. **Error Nama Kosong (Border Merah + Pesan Inline + Fokus Field):**
-   ![Error Nama Kosong](Screenshot 2026-12-02 150451.png)
+
+   1. **Error Nama Kosong (Border Merah + Pesan Inline + Fokus Field):**
+   ![Error Nama Kosong](<../screenshots/Screenshot 2026-12-02 150451.png>)
 2. **Error Nama Duplikat:**
-   ![Error Nama Duplikat](Screenshot 2026-12-02 150848.png)
+   ![Error Nama Duplikat](<../screenshots/Screenshot 2026-12-02 150848.png>)
 3. **Sukses Menambahkan Karakter Baru (Kartu Muncul Lewat `refreshList()`):**
-   ![Sukses Karakter Baru](Screenshot 2026-12-02 150951.png)
+   ![Sukses Karakter Baru](<../screenshots/Screenshot 2026-12-02 150951.png>)
 
 ### Penempatan Aturan Validasi Tambahan
+
 1. **Aturan Format Nama (Hanya huruf, angka, dan spasi tunggal; menolak simbol & spasi ganda) — Diletakkan di `View` (`CharacterFormPanel.validateName`):**
    Aturan ini memeriksa format teks dari input pengguna sebelum objek domain dibentuk, sehingga validasi dapat berjalan berurutan (kelengkapan → panjang → format → keunikan) dan memberikan umpan balik langsung pada form.
 2. **Batas Maksimal 20 Karakter di Daftar Roster — Diletakkan di `Model` (`CharacterManager.addCharacter`):**
@@ -34,10 +38,13 @@ Form input karakter, validasi input berlapis (`View` dan `Model`), serta pembaru
 | 8 | `"  Orion  "`, `ARCHER`, `25` | Nama di-`trim()` menjadi `"Orion"`, kartu baru langsung tampil via `refreshList()`. | Sesuai harapan; kartu karakter baru muncul di daftar dan statistik/status bar ikut diperbarui. | **Lolos Validasi (Sukses)** |
 
 #### Catatan Perbedaan & Tindakan Perbaikan
-* Tidak ada ketidaksesuaian antara hasil nyata dan hasil diharapkan setelah memastikan `spinner.commitEdit()` dipanggil sebelum membaca nilai `JSpinner` dan `refreshList()` memanggil `revalidate()` serta `repaint()`.
+
+- Tidak ada ketidaksesuaian antara hasil nyata dan hasil diharapkan setelah memastikan `spinner.commitEdit()` dipanggil sebelum membaca nilai `JSpinner` dan `refreshList()` memanggil `revalidate()` serta `repaint()`.
 
 ### Kompromi Sementara (Sprint #6)
+
 Pada implementasi Sprint #6 ini, penanganan submit form masih menggunakan `ActionListener` minimal di dalam `CharacterFormPanel` yang langsung memanggil `manager.addCharacter(newChar)` pada lapisan *View*. Hal ini dipilih sebagai kompromi sementara agar alur validasi dua lapis dan pembaruan daftar (`refreshList()`) dapat diuji secara langsung tanpa menambah kelas perantara sebelum materi *Controller* dan *Observer* diterapkan. Pada Pertemuan 9, pemanggilan langsung ke `CharacterManager` dari *View* akan dipindahkan ke kelas *Controller* khusus sehingga pemisahan tanggung jawab MVC menjadi semakin rapi.
 
 ### Link Analisis Bagian D (Google Docs) — TP14
-* [Analisis Input & Validasi MVC — TP14 (Google Docs)](https://docs.google.com/document/d/1VbRUHe0m37Q9arAUS96p4kOzD67-e37P6KhF1UGo5FE/edit?usp=sharing)
+
+- [Analisis Input & Validasi MVC — TP14 (Google Docs)](https://docs.google.com/document/d/1VbRUHe0m37Q9arAUS96p4kOzD67-e37P6KhF1UGo5FE/edit?usp=sharing)
